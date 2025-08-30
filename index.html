@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin Wheel Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h1 {
+            margin: 20px 0;
+            text-align: center;
+            font-size: 2.8rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #fdbb2d, #b21f1f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 350px;
+            height: 350px;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 12px solid #2c3e50;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6), 
+                        inset 0 0 30px rgba(0, 0, 0, 0.3);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            background: #34495e;
+        }
+        
+        .wheel-center {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: #2c3e50;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fdbb2d;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 4px solid #fdbb2d;
+        }
+        
+        .wheel-item {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            left: 0;
+            top: 0;
+            text-align: center;
+            padding-top: 35px;
+            font-weight: bold;
+            color: #2c3e50;
+            user-select: none;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        
+        .controls {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 20px;
+            width: 320px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #fdbb2d;
+            font-size: 1.1rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(253, 187, 45, 0.5);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 12px;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.5);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: linear-gradient(to right, #7f8c8d, #95a5a6);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 1.3rem;
+            min-height: 70px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-text {
+            font-weight: bold;
+            font-size: 1.8rem;
+            color: #fdbb2d;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            margin-top: 5px;
+            display: block;
+            min-height: 40px;
+        }
+        
+        .section-list {
+            margin-top: 20px;
+            max-height: 180px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            color: #2c3e50;
+        }
+        
+        .section-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .remove-btn:hover {
+            background: #c0392b;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            max-width: 700px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .instructions h2 {
+            color: #fdbb2d;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        /* Scrollbar styling */
+        .section-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .section-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+        
+        .section-list::-webkit-scrollbar-thumb {
+            background: #e74c3c;
+            border-radius: 10px;
+        }
+        
+        /* Animation for winning result */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease-in-out 3;
+        }
+        
+        .angle-info {
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #fdbb2d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-dharmachakra"></i> Spin Wheel Game</h1>
+        
+        <div class="game-container">
+            <div class="wheel-container">
+                <div style="position:relative;">
+                    <svg id="wheelSVG" width="350" height="350" viewBox="0 0 350 350" style="border-radius:50%;box-shadow:0 0 30px rgba(0,0,0,0.6),inset 0 0 30px rgba(0,0,0,0.3);border:12px solid #2c3e50;background:#34495e;position:relative;z-index:1;"></svg>
+                    <div class="wheel-center" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;">SPIN</div>
+                </div>
+                <div class="angle-info" id="angleInfo">Section angle: 60°</div>
+            </div>
+            
+            <div class="controls">
+                <div class="input-group">
+                    <label for="sectionCount"><i class="fas fa-sliders-h"></i> Number of Sections:</label>
+                    <select id="sectionCount">
+                        <option value="2">2 Sections   </option>
+                        <option value="3">3 Sections   </option>
+                        <option value="4">4 Sections   </option>
+                        <option value="5">5 Sections   </option>
+                        <option value="6" selected>6 Sections</option>
+                        <option value="7">7 Sections   </option>
+                        <option value="8">8 Sections   </option>
+                        <option value="9">9 Sections   </option>
+                        <option value="10">10 Sections </option>
+                        <option value="11">11 Sections </option>
+                        <option value="12">12 Sections </option>
+                        <option value="13">13 Sections </option>
+                        <option value="14">14 Sections </option>
+                        <option value="15">15 Sections </option>
+                        <option value="16">16 Sections </option>
+                        <option value="17">17 Sections </option>
+                        <option value="18">18 Sections</option>
+                        <option value="19">19 Sections </option>
+                        <option value="20">20 Sections</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="itemName"><i class="fas fa-font"></i> Section Name:</label>
+                    <input type="text" id="itemName" placeholder="Enter a name">
+                </div>
+                
+                <button id="addBtn"><i class="fas fa-plus-circle"></i> Add Section</button>
+                <button id="spinBtn"><i class="fas fa-redo"></i> Spin Wheel</button>
+                <button id="resetBtn"><i class="fas fa-undo"></i> Reset Wheel</button>
+                
+                <div class="section-list" id="sectionList"></div>
+                
+                <div class="result">
+                    <div><i class="fas fa-trophy"></i> Result:</div>
+                    <div class="result-text" id="resultText">Spin the wheel!</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2><i class="fas fa-info-circle"></i> How to Play</h2>
+            <ol>
+                <li>Select the number of sections you want on the wheel</li>
+                <li>Enter a name for a section and click "Add Section"</li>
+                <li>Continue adding sections until you have the desired number</li>
+                <li>Click "Spin Wheel" to spin and see where it lands</li>
+                <li>Use "Reset Wheel" to start over with a new configuration</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const wheelSVG = document.getElementById('wheelSVG');
+            const sectionCountSelect = document.getElementById('sectionCount');
+            const itemNameInput = document.getElementById('itemName');
+            const addBtn = document.getElementById('addBtn');
+            const spinBtn = document.getElementById('spinBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const resultText = document.getElementById('resultText');
+            const sectionList = document.getElementById('sectionList');
+            const angleInfo = document.getElementById('angleInfo');
+            
+            let sections = [];
+            let spinning = false;
+            let lastRotation = 0;
+            let spinTimeout = null;
+            let colors = [
+                '#FF9AA2', '#FFB7B2', '#FFDAC1', '#E2F0CB', '#B5EAD7', 
+                '#C7CEEA', '#F8B195', '#F67280', '#C06C84', '#6C5B7B', 
+                '#355C7D', '#99B898'
+            ];
+            
+            // Initialize the wheel with default sections
+            resetWheel();
+            
+            // Add section button event
+            addBtn.addEventListener('click', function() {
+                const name = itemNameInput.value.trim();
+                const maxSections = parseInt(sectionCountSelect.value);
+                
+                if (name && sections.length < maxSections) {
+                    sections.push(name);
+                    updateSectionList();
+                    drawWheel();
+                    itemNameInput.value = '';
+                    itemNameInput.focus();
+                } else if (sections.length >= maxSections) {
+                    alert(`You can only add up to ${maxSections} sections.`);
+                } else if (!name) {
+                    alert('Please enter a section name.');
+                }
+            });
+            
+            // Spin button event
+            spinBtn.addEventListener('click', function() {
+                if (sections.length === 0) {
+                    resultText.textContent = 'Add sections first!';
+                    return;
+                }
+                if (!spinning) {
+                    spinning = true;
+                    spinBtn.disabled = true;
+                    resultText.textContent = 'Spinning...';
+                    // Remove any previous winner mark
+                    const svg = document.getElementById('wheelSVG');
+                    const oldMark = document.getElementById('winnerMark');
+                    if (oldMark) svg.removeChild(oldMark);
+                    // Calculate a random rotation with about 10 full spins
+                    const sectionCount = sections.length;
+                    const sectionAngle = 360 / sectionCount;
+                    const randomSection = Math.floor(Math.random() * sectionCount);
+                    const stopAngle = randomSection * sectionAngle + sectionAngle / 2;
+                    // Always rotate 10 full spins plus stop angle from current position
+                    lastRotation = (lastRotation % 360) + 360 * 10 + stopAngle;
+                    svg.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67)';
+                    svg.style.transform = `rotate(${lastRotation}deg)`;
+                    spinTimeout = setTimeout(() => {
+                        finishSpin(randomSection);
+                    }, 4000);
+                }
+            });
+            
+            function finishSpin(randomSection, instant = false) {
+                const svg = document.getElementById('wheelSVG');
+                const sectionCount = sections.length;
+                const sectionAngle = 360 / sectionCount;
+                const pointerIndex = (sectionCount - randomSection) % sectionCount;
+                const winner = sections[pointerIndex];
+                spinning = false;
+                spinBtn.disabled = false;
+                // If instant, show result/mark immediately, else delay
+                const showResult = () => {
+                    resultText.textContent = winner;
+                    resultText.classList.add('pulse');
+                    setTimeout(() => {
+                        resultText.classList.remove('pulse');
+                        // Remove the selected section automatically
+                        sections.splice(pointerIndex, 1);
+                        updateSectionList();
+                        drawWheel();
+                        // If no sections left, show message
+                        if (sections.length === 0) {
+                            resultText.textContent = 'All options have been chosen!';
+                        }
+                    }, 1500);
+                };
+                if (instant) {
+                    showResult();
+                } else {
+                    setTimeout(showResult, 400);
+                }
+            }
+            
+            // Reset button event
+            resetBtn.addEventListener('click', resetWheel);
+            
+            // Update the wheel when section count changes
+            sectionCountSelect.addEventListener('change', function() {
+                const maxSections = parseInt(sectionCountSelect.value);
+                
+                if (sections.length > maxSections) {
+                    sections = sections.slice(0, maxSections);
+                    updateSectionList();
+                }
+                
+                updateAngleInfo();
+                drawWheel();
+            });
+            
+            // Allow pressing Enter to add sections
+            itemNameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addBtn.click();
+                }
+            });
+            
+            // Function to update angle information
+            function updateAngleInfo() {
+                const sectionCount = parseInt(sectionCountSelect.value);
+                const angle = 360 / sectionCount;
+                angleInfo.textContent = `Section angle: ${angle}°`;
+            }
+            
+            // Function to draw the wheel with equal sections
+            function drawWheel() {
+                const svg = document.getElementById('wheelSVG');
+                svg.style.transition = '';
+                svg.style.transform = 'rotate(0deg)';
+                while (svg.firstChild) svg.removeChild(svg.firstChild);
+                const sectionCount = parseInt(sectionCountSelect.value);
+                const sectionAngle = 360 / sectionCount;
+                const radius = 175;
+                const cx = 175, cy = 175;
+                for (let i = 0; i < sectionCount; i++) {
+                    const startAngle = i * sectionAngle;
+                    const endAngle = startAngle + sectionAngle;
+                    const largeArc = sectionAngle > 180 ? 1 : 0;
+                    const x1 = cx + radius * Math.cos(Math.PI * startAngle / 180);
+                    const y1 = cy + radius * Math.sin(Math.PI * startAngle / 180);
+                    const x2 = cx + radius * Math.cos(Math.PI * endAngle / 180);
+                    const y2 = cy + radius * Math.sin(Math.PI * endAngle / 180);
+                    const pathData = [
+                        `M ${cx} ${cy}`,
+                        `L ${x1} ${y1}`,
+                        `A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}`,
+                        'Z'
+                    ].join(' ');
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', pathData);
+                    path.setAttribute('fill', colors[i % colors.length]);
+                    path.setAttribute('stroke', '#fff');
+                    path.setAttribute('stroke-width', '2');
+                    svg.appendChild(path);
+                    // Add label
+                    const labelAngle = startAngle + sectionAngle / 2;
+                    const labelRadius = radius * 0.65;
+                    const lx = cx + labelRadius * Math.cos(Math.PI * labelAngle / 180);
+                    const ly = cy + labelRadius * Math.sin(Math.PI * labelAngle / 180);
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', lx);
+                    text.setAttribute('y', ly);
+                    text.setAttribute('fill', '#2c3e50');
+                    text.setAttribute('font-size', sectionCount > 8 ? '13' : '16');
+                    text.setAttribute('font-weight', 'bold');
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('alignment-baseline', 'middle');
+                    text.textContent = i < sections.length ? sections[i] : `Option ${i+1}`;
+                    svg.appendChild(text);
+                }
+            }
+            
+            // Function to update the section list display
+            function updateSectionList() {
+                sectionList.innerHTML = '';
+                
+                if (sections.length === 0) {
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.textContent = 'No sections added yet';
+                    emptyMsg.style.color = '#7f8c8d';
+                    emptyMsg.style.textAlign = 'center';
+                    emptyMsg.style.padding = '10px';
+                    sectionList.appendChild(emptyMsg);
+                    return;
+                }
+                
+                sections.forEach((section, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'section-item';
+                    div.innerHTML = `
+                        <span>${index + 1}. ${section}</span>
+                        <button class="remove-btn" data-index="${index}"><i class="fas fa-times"></i></button>
+                    `;
+                    sectionList.appendChild(div);
+                });
+                
+                // Add event listeners to remove buttons
+                document.querySelectorAll('.remove-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        sections.splice(index, 1);
+                        updateSectionList();
+                        drawWheel();
+                    });
+                });
+            }
+            
+            // Function to reset the wheel
+            function resetWheel() {
+                sections = [];
+                sectionCountSelect.value = '6';
+                updateAngleInfo();
+                updateSectionList();
+                drawWheel();
+                svg = document.getElementById('wheelSVG');
+                svg.style.transition = '';
+                svg.style.transform = 'rotate(0deg)';
+                lastRotation = 0;
+                resultText.textContent = 'Spin the wheel!';
+                spinning = false;
+                spinBtn.disabled = false;
+                itemNameInput.value = '';
+                itemNameInput.focus();
+            }
+        });
+    </script>
+</body>
+<footer style="width:100%; height: 50px;text-align:center;padding:18px 0;background:linear-gradient(90deg,#1a2a6c,#b21f1f,#fdbb2d);color:#fff;font-size:1.2em;letter-spacing:1px;position:fixed;left:0;bottom:0;z-index:100;">
+    Made with  Junaid Akhtar
+</footer>
+</html>
